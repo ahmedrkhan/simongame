@@ -1,0 +1,66 @@
+body {
+    text-align: center;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-size: 1rem;
+    margin: 0;
+    padding: 10px;
+    background-color: rgb(43, 88, 77);
+    color: white;
+}
+
+/* Container responsive */
+.btn-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    /* 2x2 layout */
+    gap: 10px;
+    max-width: 400px;
+    margin: auto;
+}
+
+/* Buttons responsive */
+.btn {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    /* perfect square */
+    border: 2px solid black;
+    border-radius: 15%;
+}
+
+/* Colors */
+.green {
+    background-color: hsl(120, 30%, 37%);
+}
+
+.red {
+    background-color: hsl(0, 70%, 59%);
+}
+
+.blue {
+    background-color: hsl(199, 42%, 51%);
+}
+
+.purple {
+    background-color: hsl(286, 53%, 54%);
+}
+
+.gameflash {
+    background-color: white;
+}
+
+.userflash {
+    background-color: rgb(24, 224, 1);
+}
+
+/* Small screens tweak */
+@media (max-width: 480px) {
+    body {
+        font-size: 0.9rem;
+        margin-top: 30%
+    }
+
+    .btn-container {
+        gap: 8px;
+        max-width: 90%;
+    }
+}
