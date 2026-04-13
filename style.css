@@ -4,7 +4,7 @@ body {
     font-size: 1rem;
     margin: 0;
     padding: 10px;
-    background-color: rgb(43, 88, 77);
+    background-color: rgb(113, 160, 148);
     color: white;
 }
 
@@ -51,7 +51,9 @@ body {
 .userflash {
     background-color: rgb(24, 224, 1);
 }
-
+.game-over {
+    background-color: red;
+}
 /* Small screens tweak */
 @media (max-width: 480px) {
     body {

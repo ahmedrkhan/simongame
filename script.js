@@ -3,77 +3,114 @@ let gameseq = [];
 let btns = ["green", "red", "blue", "purple"];
 
 let h3 = document.querySelector("h3");
+let allbtns = document.querySelectorAll(".btn");
+
 let level = 0;
 let game = false;
+let acceptingInput = false;
+let readyToStart = true;
 
-// Start game
-document.addEventListener("keypress", function () {
-    if (!game) {
+document.addEventListener("click", function () {
+    if (readyToStart) {
         game = true;
-        levelUp();
+        level = 0;
+        gameseq = [];
+        userseq = [];
+        acceptingInput = false;
+        readyToStart = false;
+
+        levelUp(); // no delay
     }
 });
 
-// User flash
+// Flash effects
 function userflash(btn) {
     btn.classList.add("userflash");
     setTimeout(() => btn.classList.remove("userflash"), 250);
 }
 
-// Game flash
 function gameflash(btn) {
     btn.classList.add("gameflash");
     setTimeout(() => btn.classList.remove("gameflash"), 250);
 }
 
-// Level up logic
+// Level up
 function levelUp() {
-    userseq = []; // reset user seq for new level
+    userseq = [];
     level++;
     h3.innerText = `Level: ${level}`;
 
-    let ranInx = Math.floor(Math.random() * 4);
-    let ranClr = btns[ranInx];
-    let ranbtn = document.querySelector(`.${ranClr}`);
+    let randColor = btns[Math.floor(Math.random() * 4)];
+    gameseq.push(randColor);
 
-    gameseq.push(ranClr);
-    gameflash(ranbtn);
+    acceptingInput = false;
+
+    let btn = document.querySelector(`#${randColor}`);
+    gameflash(btn);
+
+    // allow input after flash
+    setTimeout(() => {
+        acceptingInput = true;
+    }, 300);
+}
+function gameOverEffect() {
+    document.body.classList.add("game-over");
+    setTimeout(() => {
+        document.body.classList.remove("game-over");
+        h3.innerText = "Game Over  ,Tap Anywhere To Start Again"
+    }, 5000);
+}
+// Play full sequence
+function playSequence() {
+    acceptingInput = false;
+
+    let i = 0;
+    let interval = setInterval(() => {
+        let color = gameseq[i];
+        let btn = document.querySelector(`#${color}`);
+        gameflash(btn);
+
+        i++;
+
+        if (i >= gameseq.length) {
+            clearInterval(interval);
+            acceptingInput = true;
+        }
+    }, 600);
 }
 
-// Check user input
-function checkAns() {
-    let idx = userseq.length - 1;
-
-    // Wrong input
-    if (userseq[idx] !== gameseq[idx]) {
-        h3.innerText = `Game Over at Level ${level}. Press Any Key to Restart`;
-
-        resetGame();
-        return;
-    }
-
-    // User finished the sequence correctly
-    if (userseq.length === gameseq.length) {
-        setTimeout(levelUp, 800);
-    }
-}
-
-// Reset game
-function resetGame() {
-    game = false;
-    level = 0;
-    userseq = [];
-    gameseq = [];
-}
-
-// User button clicks
-let allbtns = document.querySelectorAll(".btn");
+// Handle user input
 for (let btn of allbtns) {
-    btn.addEventListener("click", function () {
+    btn.addEventListener("click", function (e) {
+        e.stopPropagation(); // 👈 THIS is the fix
+
+        if (!game || !acceptingInput) return;
+
         let userclr = btn.getAttribute("id");
         userseq.push(userclr);
+
         userflash(btn);
         checkAns();
     });
 }
- 
+
+// Check answer
+function checkAns() {
+    let idx = userseq.length - 1;
+
+    if (userseq[idx] !== gameseq[idx]) {
+        h3.innerText = `Game Over at Level ${level}. Tap anywhere to restart`;
+
+        gameOverEffect(); // 👈 add this
+
+        game = false;
+        readyToStart = true; // 👈 allow next click to restart
+        acceptingInput = false;
+
+        return;
+    }
+
+    if (userseq.length === gameseq.length) {
+        setTimeout(levelUp, 1500);
+    }
+}
